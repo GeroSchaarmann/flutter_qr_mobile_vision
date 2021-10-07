@@ -27,6 +27,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   String qr;
   bool camState = false;
+  GlobalKey<QrCameraState> qrCameraWidget = GlobalKey();
 
   @override
   initState() {
@@ -51,6 +52,7 @@ class _MyAppState extends State<MyApp> {
                           width: 300.0,
                           height: 600.0,
                           child: QrCamera(
+                            key: qrCameraWidget,
                             onError: (context, error) => Text(
                               error.toString(),
                               style: TextStyle(color: Colors.red),
@@ -77,16 +79,50 @@ class _MyAppState extends State<MyApp> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-          child: Text(
-            "press me",
-            textAlign: TextAlign.center,
-          ),
-          onPressed: () {
-            setState(() {
-              camState = !camState;
-            });
-          }),
+      floatingActionButton: Container(
+        padding: EdgeInsets.symmetric(horizontal: 30.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            camState
+                ? FloatingActionButton(
+                    child: Text(
+                      "zoom in",
+                      textAlign: TextAlign.center,
+                    ),
+                    onPressed: () {
+                      qrCameraWidget.currentState.zoomDevice(zoomOut: false);
+                    })
+                : SizedBox(),
+            SizedBox(
+              width: 30,
+            ),
+            camState
+                ? FloatingActionButton(
+                    child: Text(
+                      "zoom out",
+                      textAlign: TextAlign.center,
+                    ),
+                    onPressed: () {
+                      qrCameraWidget.currentState.zoomDevice(zoomOut: true);
+                    })
+                : SizedBox(),
+            SizedBox(
+              width: 30,
+            ),
+            FloatingActionButton(
+                child: Text(
+                  "press me",
+                  textAlign: TextAlign.center,
+                ),
+                onPressed: () {
+                  setState(() {
+                    camState = !camState;
+                  });
+                }),
+          ],
+        ),
+      ),
     );
   }
 }

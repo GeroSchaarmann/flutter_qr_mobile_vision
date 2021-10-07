@@ -68,6 +68,15 @@ class QrReader {
         }
     }
 
+    public void zoomIn() {
+
+        qrCamera.zoomIn();
+    }
+    public void zoomOut() {
+
+        qrCamera.zoomOut();
+    }
+
     void stop() {
         if (heartbeat != null) {
             heartbeat.stop();

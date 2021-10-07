@@ -140,6 +140,7 @@ class QrCameraC1 implements QrCamera {
 
     }
 
+
     static class Frame implements QrDetector.Frame {
         private byte[] data;
         private final int imageFormat;
@@ -190,6 +191,18 @@ class QrCameraC1 implements QrCamera {
             camera.release();
             camera = null;
         }
+    }
+
+    @Override
+    public void zoomIn()  {
+        // ! TODO apply for target api 16
+        System.out.println("zoomIn not available for sdk 16");
+    }
+
+    @Override
+    public void zoomOut()  {
+        // ! TODO apply for target api 16
+        System.out.println("zoomOut not available for sdk 16");
     }
 
     //Size here is Camera.Size, not android.util.Size as in the QrCameraC2 version of this method

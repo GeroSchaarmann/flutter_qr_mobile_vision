@@ -146,6 +146,15 @@ public class QrMobileVisionPlugin implements MethodCallHandler, QrReaderCallback
         readingInstance = null;
         lastHeartbeatTimeout = null;
     }
+    private void zoom(boolean isZoomOut){
+        if(isZoomOut == false){
+            Log.e(TAG, "---------- zooom in -------------");
+            readingInstance.reader.zoomIn();
+        }else{
+            Log.e(TAG, "---------- zooom out -------------");
+            readingInstance.reader.zoomOut();
+        }
+    }
 
     @Override
     public void onMethodCall(MethodCall methodCall, Result result) {
@@ -206,6 +215,17 @@ public class QrMobileVisionPlugin implements MethodCallHandler, QrReaderCallback
                 result.success(null);
                 break;
             }
+            case "zoom":{
+                if (readingInstance != null) {
+                    boolean isZoomOut = methodCall.argument("isZoomOut");
+                    zoom(isZoomOut);
+
+                }
+                result.success(null);
+                break;
+                }
+
+
             default:
                 result.notImplemented();
         }
