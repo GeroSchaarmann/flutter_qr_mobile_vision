@@ -12,9 +12,13 @@ class MapArgumentReader {
   }
   
   func string(key: String) -> String? {
-    return args?[key] as? String
+      return args?[key] as? String
   }
-  
+
+  func boolean(key: String) -> Bool? {
+      return args?[key] as? Bool;
+  }
+
   func int(key: String) -> Int? {
     return (args?[key] as? NSNumber)?.intValue
   }
@@ -91,8 +95,15 @@ public class SwiftQrMobileVisionPlugin: NSObject, FlutterPlugin {
       reader = nil
       result(nil)
     case "heartBeat":
-      //      reader?.heartBeat();
+          //      reader?.heartBeat();
       result(nil)
+    case "zoom":
+        if let isZoomOut = argReader.boolean(key: "isZoomOut") {
+            reader?.zoom(isZoomOut: isZoomOut)
+        } else {
+            print("Missing bool.")
+        }
+        result(nil)
     default : result(FlutterMethodNotImplemented);
     }
   }

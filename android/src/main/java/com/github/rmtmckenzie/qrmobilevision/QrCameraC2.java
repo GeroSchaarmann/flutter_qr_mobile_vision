@@ -21,6 +21,8 @@ import android.util.SparseIntArray;
 import android.view.Surface;
 import android.view.WindowManager;
 
+import android.graphics.Rect;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 
@@ -66,6 +68,8 @@ class QrCameraC2 implements QrCamera {
     private CameraDevice cameraDevice;
     private CameraCharacteristics cameraCharacteristics;
     private Frame latestFrame;
+    protected float currentZoomLevel = 1f;
+    protected float maximumZoomLevel;
 
     QrCameraC2(int width, int height, SurfaceTexture texture, Context context, QrDetector detector) {
         this.targetWidth = width;
@@ -149,6 +153,9 @@ class QrCameraC2 implements QrCamera {
 
         try {
             cameraCharacteristics = manager.getCameraCharacteristics(cameraId);
+
+            maximumZoomLevel = cameraCharacteristics.get( CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM );
+
             StreamConfigurationMap map = cameraCharacteristics.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
             Integer sensorOrientationInteger = cameraCharacteristics.get(CameraCharacteristics.SENSOR_ORIENTATION);
             sensorOrientation = sensorOrientationInteger == null ? 0 : sensorOrientationInteger;
@@ -320,6 +327,16 @@ class QrCameraC2 implements QrCamera {
         }
     }
 
+    @Override
+    public void zoomIn() {
+        zoom((float) 0.5);
+    }
+
+    @Override
+    public void zoomOut() {
+        zoom((float) -0.5);
+    }
+
     private Size getAppropriateSize(Size[] sizes) {
         // assume sizes is never 0
         if (sizes.length == 1) {
@@ -365,5 +382,57 @@ class QrCameraC2 implements QrCamera {
             }
         }
         return s;
+    }
+
+
+    public void zoom( float delta )
+    {
+        if (cameraDevice == null) {
+            return;
+        }
+        Log.v( TAG, "zoom( float delta ) -> " + delta );
+        Log.v( TAG, "maxZoom" + maximumZoomLevel );
+
+        final float zoomLevel = currentZoomLevel + delta;
+        Log.v( TAG, "zoomLevel" + zoomLevel );
+
+        if ( zoomLevel > maximumZoomLevel || zoomLevel <= 0.5f )
+        {
+            return;
+        }
+        Log.v( TAG, "zoom = " + zoomLevel );
+
+
+        currentZoomLevel = zoomLevel;
+
+            float ratio = 1f / currentZoomLevel;
+            final Rect rect = cameraCharacteristics.get( CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE );
+
+            int croppedWidth = rect.width() - Math.round( ( float ) rect.width() * ratio );
+            int croppedHeight = rect.height() - Math.round( ( float ) rect.height() * ratio );
+            final Rect zoomRect = new Rect( croppedWidth / 2, croppedHeight / 2,
+            rect.width() - croppedWidth / 2, rect.height() - croppedHeight / 2 );
+
+            try
+            {
+                Log.v( TAG, "----------------------------------------"  );
+                Log.v( TAG, "now change the camera focus "  );
+
+                previewBuilder.set( CaptureRequest.SCALER_CROP_REGION, zoomRect );
+
+
+                CameraCaptureSession.CaptureCallback listener = new CameraCaptureSession.CaptureCallback() {
+                    @Override
+                    public void onCaptureCompleted(@NonNull CameraCaptureSession session, @NonNull CaptureRequest request, @NonNull TotalCaptureResult result) {
+                        super.onCaptureCompleted(session, request, result);
+                    }
+                };
+                previewSession.setRepeatingRequest( previewBuilder.build(), listener, null );
+            }
+            catch ( CameraAccessException e )
+            {
+                Log.v( TAG, "error = " + e );
+            }
+
     }
 }

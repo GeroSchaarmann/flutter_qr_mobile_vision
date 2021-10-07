@@ -164,7 +164,37 @@ class QrReader: NSObject {
     captureSession.startRunning()
     self.textureId = textureRegistry.register(self)
   }
-  
+
+  func zoom(isZoomOut: Bool) {
+  // TODO make zoom function for ios
+     let currentDeviceZoom = captureDevice.videoZoomFactor
+     let minDeviceZoom = captureDevice.minAvailableVideoZoomFactor
+     let maxDeviceZoom = captureDevice.maxAvailableVideoZoomFactor
+
+     var desiredZoomFactor = currentDeviceZoom;
+     if(isZoomOut ){
+         desiredZoomFactor = desiredZoomFactor/2
+     }else{
+         desiredZoomFactor = desiredZoomFactor*2
+     }
+    // Check if desiredZoomFactor fits required range from 1.0 to activeFormat.videoMaxZoomFactor
+      if(desiredZoomFactor<minDeviceZoom || desiredZoomFactor>maxDeviceZoom){
+         return
+      }
+     //update zoom
+     // captureDevice.videoZoomFactor = max(minDeviceZoom, min(desiredZoomFactor, maxDeviceZoom))
+    
+    do{
+        try captureDevice?.lockForConfiguration()
+//        captureDevice.videoZoomFactor = 1.5
+        captureDevice.videoZoomFactor = max(minDeviceZoom, min(desiredZoomFactor, maxDeviceZoom))
+        captureDevice?.unlockForConfiguration()
+    }
+    catch{
+        debugPrint(error)
+    }
+  }
+
   func stop() {
     captureSession.stopRunning()
     pixelBuffer = nil
