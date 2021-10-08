@@ -396,7 +396,7 @@ class QrCameraC2 implements QrCamera {
         final float zoomLevel = currentZoomLevel + delta;
         Log.v( TAG, "zoomLevel" + zoomLevel );
 
-        if ( zoomLevel > maximumZoomLevel || zoomLevel <= 0f )
+        if ( zoomLevel > maximumZoomLevel || zoomLevel <= 0.5f )
         {
             return;
         }
